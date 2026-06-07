@@ -24,7 +24,7 @@ public class AnalyticsListener {
 
         log.info("Analytics received a event on channel : " + channel);
 
-        if(channel.equals("order:placed")){
+        if("ORDER_PLACED".equals(event.getEventType())){
             redisTemplate.opsForValue().increment("analytics:orders:total");
 
             long amount = Math.round(event.getOrder().getAmount()*100);
