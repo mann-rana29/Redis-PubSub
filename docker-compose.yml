@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis-server
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    networks:
+      - pub-sub
+
+  order-service:
+    build: ./order-service
+    container_name: order_service_app
+    ports:
+      - "8080:8080"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - pub-sub
+  
+  notification-service:
+    build: ./notification-service
+    container_name: notificationr_service_app
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - pub-sub
+
+networks:
+  pub-sub:
+    driver: bridge
