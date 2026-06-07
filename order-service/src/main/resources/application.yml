@@ -1,7 +1,4 @@
 spring:
-  application:
-    name: redis-pubsub
-
   data:
     redis:
       host: ${REDIS_HOST:localhost}
